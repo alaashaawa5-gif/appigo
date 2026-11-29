@@ -302,17 +302,19 @@ function makeHomeCards(games) {
 function generateHomePage(games) {
   const homeFile = path.join(ROOT, "index.html");
   let html = fs.readFileSync(homeFile, "utf8");
-  const gridPattern = /(<div\s+class=["']game-grid["']\s+id=["']game-grid["']\s+aria-live=["']polite["']>)[\s\S]*?(<\/div>)/i;
+  const startMarker = "<!-- APPIGO_HOME_CARDS_START -->";
+  const endMarker = "<!-- APPIGO_HOME_CARDS_END -->";
+  const startIndex = html.indexOf(startMarker);
+  const endIndex = html.indexOf(endMarker);
 
-  if (!gridPattern.test(html)) {
-    throw new Error("Cannot find the homepage game grid for static internal links");
+  if (startIndex < 0 || endIndex < startIndex) {
+    throw new Error("Cannot find homepage card markers for static internal links");
   }
 
-  // Replace existing generated cards too, making repeated CI builds idempotent.
-  html = html.replace(
-    gridPattern,
-    (_, opening, closing) => opening + makeHomeCards(games) + closing
-  );
+  // Replace only the generated region, safely handling nested card markup.
+  html = html.slice(0, startIndex + startMarker.length) +
+    "\\n" + makeHomeCards(games) + "\\n" +
+    html.slice(endIndex);
 
   fs.writeFileSync(homeFile, html, "utf8");
   console.log("Generated static homepage game links.");
