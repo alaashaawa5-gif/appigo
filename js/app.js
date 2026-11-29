@@ -4,6 +4,7 @@ const newGrid = document.querySelector("#new-grid");
 const searchInput = document.querySelector("#game-search");
 const emptyState = document.querySelector("#empty-state");
 const count = document.querySelector("#result-count");
+const staticHomeCards = grid?.innerHTML || "";
 
 let games = [];
 let activeCategory = "All";
@@ -146,7 +147,7 @@ function deduplicateGames(list) {
 }
 
 function gameCard(game, index = 0) {
-  const link = `/game/?id=${encodeURIComponent(game.id)}`;
+  const link = `/game/${encodeURIComponent(game.id)}/`;
   const isReady = game.status === "ready" && Boolean(game.embedUrl);
 
   return `
@@ -197,6 +198,13 @@ if (grid) {
 
 function renderCards() {
   if (!grid) return;
+
+  const query = (searchInput?.value || "").trim();
+  if (activeCategory === "All" && !query && staticHomeCards.trim()) {
+    grid.innerHTML = staticHomeCards;
+    if (loadMoreButton) loadMoreButton.style.display = "none";
+    return;
+  }
 
   const visibleGames = filteredGames.slice(0, visibleCount);
 
