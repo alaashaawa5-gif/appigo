@@ -299,25 +299,63 @@ function makeHomeCards(games) {
   return cards.join("");
 }
 
+function makeCategoryCards(games, categories, limit = 12) {
+  const selected = games.filter((game) =>
+    categories.includes(String(game.category || "")) &&
+    game.status === "ready" &&
+    game.embedUrl
+  );
+  const cards = [];
+  const seen = new Set();
+  for (const game of selected) {
+    const key = cleanText(game.title).toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const id = String(game.id || "");
+    if (!/^[a-z0-9][a-z0-9-]*$/i.test(id)) continue;
+    cards.push(`<a class="game-card" href="/game/${encodeURIComponent(id)}/">
+      <div class="game-thumb"><span class="game-badge">PLAY NOW</span>
+      <span class="game-emoji" aria-hidden="true">${escapeHtml(game.emoji || "🎮")}</span></div>
+      <div class="card-body"><h3 class="card-title">${escapeHtml(game.title)}</h3>
+      <div class="card-meta"><span>${escapeHtml(game.category || "Games")}</span><span>${escapeHtml(game.players || "Browser")}</span></div>
+      <span class="card-cta">PLAY GAME →</span></div></a>`);
+    if (cards.length >= limit) break;
+  }
+  return cards.join("");
+}
+
+function replaceGeneratedRegion(html, startMarker, endMarker, content) {
+  const startIndex = html.indexOf(startMarker);
+  const endIndex = html.indexOf(endMarker);
+  if (startIndex < 0 || endIndex < startIndex) {
+    throw new Error("Missing generated homepage region: " + startMarker);
+  }
+  return html.slice(0, startIndex + startMarker.length) +
+    "\n" + content + "\n" + html.slice(endIndex);
+}
+
 function generateHomePage(games) {
   const homeFile = path.join(ROOT, "index.html");
   let html = fs.readFileSync(homeFile, "utf8");
-  const startMarker = "<!-- APPIGO_HOME_CARDS_START -->";
-  const endMarker = "<!-- APPIGO_HOME_CARDS_END -->";
-  const startIndex = html.indexOf(startMarker);
-  const endIndex = html.indexOf(endMarker);
 
-  if (startIndex < 0 || endIndex < startIndex) {
-    throw new Error("Cannot find homepage card markers for static internal links");
-  }
+  html = replaceGeneratedRegion(html,
+    "<!-- APPIGO_HOME_CARDS_START -->", "<!-- APPIGO_HOME_CARDS_END -->",
+    makeHomeCards(games));
 
-  // Replace only the generated region, safely handling nested card markup.
-  html = html.slice(0, startIndex + startMarker.length) +
-    "\n" + makeHomeCards(games) + "\n" +
-    html.slice(endIndex);
+  html = replaceGeneratedRegion(html,
+    "<!-- APPIGO_IMMERSIVE_START -->", "<!-- APPIGO_IMMERSIVE_END -->",
+    makeCategoryCards(games, ["Racing", "Simulation", "Sports"], 12));
+
+  const latest = [...games]
+    .filter((game) => game.status === "ready" && game.embedUrl)
+    .sort((a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || "")))
+    .slice(0, 8);
+  html = replaceGeneratedRegion(html,
+    "<!-- APPIGO_NEW_START -->", "<!-- APPIGO_NEW_END -->",
+    makeHomeCards(latest));
 
   fs.writeFileSync(homeFile, html, "utf8");
-  console.log("Generated static homepage game links.");
+  console.log("Generated static homepage game links and discovery rows.");
 }
 
 function generatePage(game, games, template) {
