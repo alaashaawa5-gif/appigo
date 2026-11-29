@@ -5,6 +5,7 @@ const searchInput = document.querySelector("#game-search");
 const emptyState = document.querySelector("#empty-state");
 const count = document.querySelector("#result-count");
 const staticHomeCards = grid?.innerHTML || "";
+const staticNewCards = newGrid?.innerHTML || "";
 
 let games = [];
 let activeCategory = "All";
@@ -200,7 +201,7 @@ function renderCards() {
   if (!grid) return;
 
   const query = (searchInput?.value || "").trim();
-  if (activeCategory === "All" && !query && staticHomeCards.trim()) {
+  if (activeCategory === "All" && !query && staticHomeCards.includes('class="game-card"')) {
     grid.innerHTML = staticHomeCards;
     if (loadMoreButton) loadMoreButton.style.display = "none";
     return;
@@ -271,7 +272,7 @@ fetch("/data/games.json")
       .sort((a, b) => (b.addedAt || "").localeCompare(a.addedAt || ""))
       .slice(0, 4);
 
-    if (newGrid) {
+    if (newGrid && !staticNewCards.includes('class="game-card"')) {
       newGrid.innerHTML = latest
         .map((game, index) => gameCard(game, index))
         .join("");
