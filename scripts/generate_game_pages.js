@@ -313,7 +313,7 @@ function generateHomePage(games) {
 
   // Replace only the generated region, safely handling nested card markup.
   html = html.slice(0, startIndex + startMarker.length) +
-    "\\n" + makeHomeCards(games) + "\\n" +
+    "\n" + makeHomeCards(games) + "\n" +
     html.slice(endIndex);
 
   fs.writeFileSync(homeFile, html, "utf8");
