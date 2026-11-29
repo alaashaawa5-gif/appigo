@@ -542,3 +542,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Discovery sections */
+.section-subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.text-link { color: var(--green); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.text-link:hover { color: #d1ffb2; }
+.discovery-section {
+  padding: 30px 24px 34px;
+  border-top: 1px solid rgba(178,250,121,.10);
+  border-bottom: 1px solid rgba(178,250,121,.10);
+  background: linear-gradient(90deg, rgba(21,35,25,.55), rgba(10,16,12,.12));
+}
+.discovery-section .section-heading { max-width: var(--max); margin: 0 auto 22px; }
+.discovery-section .game-grid { max-width: var(--max); margin: 0 auto; }
+#new-grid .game-card { min-height: 100%; }
+@media (max-width: 680px) {
+  .discovery-section { padding: 28px 12px; }
+  .discovery-section .section-heading { align-items: flex-start; gap: 12px; }
+  .discovery-section .section-heading h2 { font-size: 24px; }
+  .section-subtitle { max-width: 250px; }
+  .text-link { margin-top: 18px; }
+}
