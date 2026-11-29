@@ -302,17 +302,16 @@ function makeHomeCards(games) {
 function generateHomePage(games) {
   const homeFile = path.join(ROOT, "index.html");
   let html = fs.readFileSync(homeFile, "utf8");
-  const marker = '<div class="game-grid" id="game-grid" aria-live="polite"></div>';
+  const gridPattern = /(<div\\s+class=["']game-grid["']\\s+id=["']game-grid["']\\s+aria-live=["']polite["']>)[\\s\\S]*?(<\\/div>)/i;
 
-  if (!html.includes(marker)) {
+  if (!gridPattern.test(html)) {
     throw new Error("Cannot find the homepage game grid for static internal links");
   }
 
+  // Replace existing generated cards too, making repeated CI builds idempotent.
   html = html.replace(
-    marker,
-    '<div class="game-grid" id="game-grid" aria-live="polite">' +
-      makeHomeCards(games) +
-    '</div>'
+    gridPattern,
+    (_, opening, closing) => opening + makeHomeCards(games) + closing
   );
 
   fs.writeFileSync(homeFile, html, "utf8");
