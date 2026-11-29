@@ -55,7 +55,7 @@ function makeDescription(game, playable) {
 
 function replaceElement(html, id, content) {
   const pattern = new RegExp(
-    `(<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>)[\\s\\S]*?(<\\/\\2>)`,
+    `(<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>)[\s\S]*?(<\/\\2>)`,
     "i"
   );
 
@@ -302,7 +302,7 @@ function makeHomeCards(games) {
 function generateHomePage(games) {
   const homeFile = path.join(ROOT, "index.html");
   let html = fs.readFileSync(homeFile, "utf8");
-  const gridPattern = /(<div\\s+class=["']game-grid["']\\s+id=["']game-grid["']\\s+aria-live=["']polite["']>)[\\s\\S]*?(<\\/div>)/i;
+  const gridPattern = /(<div\s+class=["']game-grid["']\s+id=["']game-grid["']\s+aria-live=["']polite["']>)[\s\S]*?(<\/div>)/i;
 
   if (!gridPattern.test(html)) {
     throw new Error("Cannot find the homepage game grid for static internal links");
