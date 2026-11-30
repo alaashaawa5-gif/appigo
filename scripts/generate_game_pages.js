@@ -401,9 +401,9 @@ function generatePage(game, games, template) {
   );
 
   const socialImage = game.imageUrl
-    ? `<meta property="og:image" content="${escapeHtml(game.imageUrl)}">\\n<meta name="twitter:card" content="summary_large_image">\\n<meta name="twitter:image" content="${escapeHtml(game.imageUrl)}">`
+    ? `<meta property="og:image" content="${escapeHtml(game.imageUrl)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${escapeHtml(game.imageUrl)}">`
     : `<meta name="twitter:card" content="summary">`;
-  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, (tag) => tag + "\\n" + socialImage);
+  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, (tag) => tag + "\n" + socialImage);
 
   html = html.replace(
     /<meta\s+name=["']robots["'][^>]*>/i,
@@ -430,7 +430,7 @@ function generatePage(game, games, template) {
 
   html = html.replace(
     /<body([^>]*)>/i,
-    `<body$1 data-game-id="${escapeHtml(game.id)}">`
+    `<body$1 data-game-id="${escapeHtml(game.id)}" data-game-embed-url="${escapeHtml(game.embedUrl || "")}">`
   );
 
   html = replaceTextElement(html, "crumb-category", game.category || "Games");
@@ -440,6 +440,12 @@ function generatePage(game, games, template) {
   html = replaceTextElement(html, "game-players", game.players || "Single Player");
   html = replaceTextElement(html, "game-controls", game.controls || "See game instructions");
   html = replaceTextElement(html, "placeholder-icon", game.emoji || "🎮");
+  if (game.imageUrl) {
+    html = html.replace(
+      /<div class="placeholder-icon" id="placeholder-icon">[\\s\\S]*?<\\/div>/i,
+      `<img class="player-cover" src="${escapeHtml(game.imageUrl)}" alt="${escapeHtml(game.title)} game preview" loading="lazy" decoding="async">`
+    );
+  }
 
   html = replaceTextElement(
     html,
