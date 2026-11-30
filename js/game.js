@@ -141,7 +141,7 @@ function renderSections(game) {
 }
 
 // Load games database
-fetch("/data/games.json")
+fetch("/data/playgama-games.json")
   .then((r) => {
     if (!r.ok) throw new Error("Failed to load games");
     return r.json();
