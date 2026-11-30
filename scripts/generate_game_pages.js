@@ -510,6 +510,19 @@ function findGameRecords(value, depth = 0) {
   return null;
 }
 
+function cleanupStaleGamePages(games) {
+  const activeIds = new Set(
+    games
+      .map(game => String(game && game.id || ""))
+      .filter(id => /^[a-z0-9][a-z0-9-]*$/i.test(id))
+  );
+
+  for (const entry of fs.readdirSync(OUTPUT_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory() || activeIds.has(entry.name)) continue;
+    fs.rmSync(path.join(OUTPUT_DIR, entry.name), { recursive: true, force: true });
+  }
+}
+
 function main() {
   if (!fs.existsSync(GAMES_FILE)) {
     throw new Error("Cannot find data/playgama-games.json");
@@ -524,20 +537,11 @@ function main() {
 
   if (!Array.isArray(games) || !games.length) {
     const keys = data && typeof data === "object" ? Object.keys(data).join(", ") : typeof data;
-    function describe(value, depth = 0) {
-      if (depth > 3 || value == null) return typeof value;
-      if (Array.isArray(value)) return { type: "array", length: value.length, sample: value.length ? describe(value[0], depth + 1) : null };
-      if (typeof value === "object") {
-        const out = {};
-        for (const [key, child] of Object.entries(value).slice(0, 12)) out[key] = describe(child, depth + 1);
-        return out;
-      }
-      return typeof value;
-    }
-    throw new Error("Could not locate game records. Data shape: " + JSON.stringify(describe(data)));
+    throw new Error("Could not locate game records in data/playgama-games.json");
   }
 
   const template = fs.readFileSync(TEMPLATE_FILE, "utf8");
+  cleanupStaleGamePages(games);
 
   let generated = 0;
   let indexable = 0;
