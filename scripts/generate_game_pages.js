@@ -480,6 +480,31 @@ function generatePage(game, games, template) {
   return indexable ? "indexable" : "noindex";
 }
 
+function findGameRecords(value, depth = 0) {
+  if (depth > 5 || value == null) return null;
+  if (Array.isArray(value)) {
+    const records = value.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
+    return records.length ? records : null;
+  }
+  if (typeof value === "object") {
+    const preferred = ["games", "items", "data", "results", "catalog", "entries", "records", "list"];
+    for (const key of preferred) {
+      if (Object.prototype.hasOwnProperty.call(value, key)) {
+        const found = findGameRecords(value[key], depth + 1);
+        if (found) return found;
+      }
+    }
+    const values = Object.values(value);
+    const keyedRecords = values.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
+    if (keyedRecords.length && keyedRecords.length === values.length) return keyedRecords;
+    for (const child of values) {
+      const found = findGameRecords(child, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 function main() {
   if (!fs.existsSync(GAMES_FILE)) {
     throw new Error("Cannot find data/playgama-games.json");
@@ -490,10 +515,11 @@ function main() {
   }
 
   const data = JSON.parse(fs.readFileSync(GAMES_FILE, "utf8"));
-  const games = Array.isArray(data) ? data : data.games;
+  const games = findGameRecords(data);
 
-  if (!Array.isArray(games)) {
-    throw new Error("games.json does not contain a games array");
+  if (!Array.isArray(games) || !games.length) {
+    const keys = data && typeof data === "object" ? Object.keys(data).join(", ") : typeof data;
+    throw new Error("Could not locate game records in playgama-games.json. Root keys/type: " + keys);
   }
 
   const template = fs.readFileSync(TEMPLATE_FILE, "utf8");
