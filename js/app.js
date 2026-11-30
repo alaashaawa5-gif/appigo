@@ -353,7 +353,7 @@ if (initialQuery && searchInput) {
   searchInput.value = initialQuery;
 }
 
-fetch("/data/playgama-games.json")
+fetch("/data/games-index.json")
   .then((response) => {
     if (!response.ok) throw new Error("Could not load game catalog");
     return response.json();
@@ -383,7 +383,7 @@ fetch("/data/playgama-games.json")
   .catch(() => {
     if (grid) {
       grid.innerHTML =
-        '<p class="muted">Game catalog could not be loaded. Check /data/playgama-games.json.</p>';
+        '<p class="muted">Game catalog could not be loaded. Check /data/games-index.json.</p>';
     }
   });
 
