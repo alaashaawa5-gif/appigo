@@ -140,6 +140,29 @@ function renderSections(game) {
   container.innerHTML = blocks.join("");
 }
 
+function findGameRecords(value, depth = 0) {
+  if (depth > 5 || value == null) return [];
+  if (Array.isArray(value)) {
+    return value.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
+  }
+  if (typeof value === "object") {
+    for (const key of ["games", "items", "data", "results", "catalog", "entries", "records", "list"]) {
+      if (Object.prototype.hasOwnProperty.call(value, key)) {
+        const found = findGameRecords(value[key], depth + 1);
+        if (found.length) return found;
+      }
+    }
+    const values = Object.values(value);
+    const keyedRecords = values.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
+    if (keyedRecords.length && keyedRecords.length === values.length) return keyedRecords;
+    for (const child of values) {
+      const found = findGameRecords(child, depth + 1);
+      if (found.length) return found;
+    }
+  }
+  return [];
+}
+
 // Load games database
 fetch("/data/playgama-games.json")
   .then((r) => {
@@ -147,7 +170,7 @@ fetch("/data/playgama-games.json")
     return r.json();
   })
   .then((data) => {
-    const games = Array.isArray(data) ? data : (data.games || []);
+    const games = findGameRecords(data);
 
     // FIX: Do not fall back to games[0] if the ID is incorrect
     const game = games.find((g) => g.id === id);
