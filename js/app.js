@@ -78,6 +78,18 @@ function inferCategory(game) {
   return "Arcade";
 }
 
+function getGameImage(game) {
+  const images = Array.isArray(game.images) ? game.images : [];
+  const candidate = images[0] || game.imageUrl || game.thumbnail || game.image || "";
+  const value = typeof candidate === "string" ? candidate : (candidate && (candidate.url || candidate.src)) || "";
+  try {
+    const url = new URL(String(value).trim());
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function normalizeGameRecord(raw) {
   const genres = Array.isArray(raw.genres) ? raw.genres : [];
   const sourceTags = Array.isArray(raw.tags) ? raw.tags : [];
@@ -109,6 +121,7 @@ function normalizeGameRecord(raw) {
     status: embedUrl ? "ready" : "guide",
     players: raw.players || (tags.some(tag => /multi.?player/i.test(tag)) ? "Multiplayer" : "Browser"),
     emoji: raw.emoji || emojiByCategory[category],
+    imageUrl: getGameImage(raw),
     sourceDescriptionLength: String(raw.description || "").length
   };
 }
@@ -231,11 +244,14 @@ function gameCard(game, index = 0) {
   const link = `/game/${encodeURIComponent(game.id)}/`;
   const isReady = game.status === "ready" && Boolean(game.embedUrl);
 
+  const image = game.imageUrl || getGameImage(game);
   return `
     <a class="game-card" href="${link}">
-      <div class="game-thumb" style="background:${palettes[index % palettes.length]}">
+      <div class="game-thumb ${image ? "has-image" : ""}" style="background:${palettes[index % palettes.length]}">
+        ${image
+          ? `<img class="game-thumb-image" src="${escapeHtml(image)}" alt="${escapeHtml(game.title)}" loading="lazy" decoding="async">`
+          : `<span class="game-emoji" aria-hidden="true">${gameIcon(game)}</span>`}
         <span class="game-badge">${isReady ? "PLAY NOW" : "GUIDE READY"}</span>
-        <span class="game-emoji" aria-hidden="true">${gameIcon(game)}</span>
       </div>
       <div class="card-body">
         <h3 class="card-title">${escapeHtml(game.title)}</h3>
