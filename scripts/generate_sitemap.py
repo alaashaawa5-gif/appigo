@@ -29,6 +29,29 @@ def normalize_embed(url):
     ))
 
 
+def find_game_records(value, depth=0):
+    if depth > 5 or value is None:
+        return []
+    if isinstance(value, list):
+        records = [item for item in value if isinstance(item, dict) and item.get("id") and (item.get("title") or item.get("name"))]
+        return records
+    if isinstance(value, dict):
+        for key in ("games", "items", "data", "results", "catalog", "entries", "records", "list"):
+            if key in value:
+                found = find_game_records(value[key], depth + 1)
+                if found:
+                    return found
+        values = list(value.values())
+        keyed_records = [item for item in values if isinstance(item, dict) and item.get("id") and (item.get("title") or item.get("name"))]
+        if keyed_records and len(keyed_records) == len(values):
+            return keyed_records
+        for child in values:
+            found = find_game_records(child, depth + 1)
+            if found:
+                return found
+    return []
+
+
 def load_games():
     raw = GAMES_FILE.read_bytes()
     try:
@@ -36,7 +59,10 @@ def load_games():
     except UnicodeDecodeError:
         content = raw.decode("cp1252")
     data = json.loads(content)
-    return data.get("games", []) if isinstance(data, dict) else data
+    games = find_game_records(data)
+    if not games:
+        raise ValueError("Could not locate game records in playgama-games.json")
+    return games
 
 
 def is_indexable(game):
