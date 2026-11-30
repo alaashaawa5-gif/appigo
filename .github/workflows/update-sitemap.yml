@@ -1,5 +1,4 @@
-
-name: Update Appigo Sitemap
+name: Generate Appigo Pages and Sitemap
 
 on:
   push:
@@ -7,6 +6,8 @@ on:
       - main
     paths:
       - "data/games.json"
+      - "game/index.html"
+      - "index.html"
       - "scripts/generate_sitemap.py"
       - "scripts/generate_game_pages.js"
       - ".github/workflows/update-sitemap.yml"
@@ -26,22 +27,30 @@ jobs:
         with:
           persist-credentials: true
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: Generate static game pages and homepage
+        run: node scripts/generate_game_pages.js
+
       - name: Generate sitemap
         run: python scripts/generate_sitemap.py
 
-      - name: Commit updated sitemap
+      - name: Commit generated site files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml
+          git add index.html game/ sitemap.xml
           if ! git diff --cached --quiet; then
-            git commit -m "Update sitemap automatically"
+            git commit -m "Generate Appigo game pages and sitemap"
             git push
           else
-            echo "Sitemap is already up to date."
+            echo "Generated site files are already up to date."
           fi
