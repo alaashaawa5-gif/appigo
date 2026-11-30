@@ -46,6 +46,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate JavaScript and Python syntax
+        run: |
+          node --check js/app.js
+          node --check js/game.js
+          node --check scripts/generate_game_pages.js
+          python -m py_compile scripts/generate_sitemap.py generate_sitemap.py
+
       - name: Generate static game pages and homepage
         run: node scripts/generate_game_pages.js
 
