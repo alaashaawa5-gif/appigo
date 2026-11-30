@@ -564,3 +564,73 @@ body {
   .section-subtitle { max-width: 250px; }
   .text-link { margin-top: 18px; }
 }
+
+
+/* ==========================================
+   Appigo game experience — refreshed layout
+   ========================================== */
+.game-hub-page { background: #090e0c; }
+.game-hub-header { background: rgba(9,14,12,.96); }
+.play-page { width: min(1440px, 100%); margin: 0 auto; padding: 22px 28px 64px; }
+.play-breadcrumbs { margin: 4px 0 20px; color: #829188; }
+.play-page-grid { display: grid; grid-template-columns: minmax(0,1fr) 270px; gap: 22px; align-items: start; }
+.play-main { min-width: 0; }
+.play-heading { display:flex; align-items:end; justify-content:space-between; gap:18px; margin: 0 0 16px; }
+.play-heading .eyebrow { margin-bottom:7px; }
+.play-heading h1 { margin:0; font:700 clamp(25px,3vw,36px)/1.12 'Space Grotesk',sans-serif; letter-spacing:-1.2px; }
+.play-back-link { color:var(--green); font-size:12px; font-weight:800; padding-bottom:5px; white-space:nowrap; }
+.play-back-link span { margin-left:6px; }
+.play-stage { aspect-ratio:16/9; border:1px solid #334239; border-radius:14px; background:#030605; box-shadow:0 18px 55px #0007; }
+.play-stage iframe { display:block; }
+.play-stage-corner { position:absolute; right:12px; bottom:11px; z-index:2; pointer-events:none; color:#c4d0c7; background:#07100bd9; border:1px solid #ffffff20; border-radius:6px; padding:5px 8px; font-size:8px; font-weight:800; letter-spacing:1.4px; }
+.play-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px 22px; }
+.play-toolbar .player-status { color:#b0bdb4; }
+.play-info-card { padding:24px 26px; border:1px solid #26372d; border-radius:15px; background:linear-gradient(145deg,#121b16,#0e1511); }
+.play-info-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.play-info-heading .eyebrow { margin-bottom:4px; }
+.play-info-heading h2 { margin:0; font:700 22px 'Space Grotesk',sans-serif; }
+.play-category-pill { border:1px solid #547b43; background:#1b2b20; color:var(--green); padding:6px 11px; border-radius:99px; font-size:11px; font-weight:800; }
+.play-info-card #game-sections { color:#bdc9c0; }
+.play-info-card #game-sections section { padding:15px 0; border-top:1px solid #26342c; }
+.play-info-card #game-sections section:first-child { border-top:0; padding-top:3px; }
+.play-info-card #game-sections h2 { margin:0 0 8px; color:#f1f6f2; font:700 17px 'Space Grotesk',sans-serif; }
+.play-info-card #game-sections p { margin:0 0 8px; color:#b4c1b8; font-size:14px; line-height:1.75; }
+.play-info-card .faq-item { background:#17231c; }
+.play-sidebar { display:flex; flex-direction:column; gap:16px; padding-top:58px; }
+.play-sidebar-card, .play-sidebar-note { border:1px solid #28382e; border-radius:14px; background:#111a15; padding:19px; }
+.play-sidebar-card .eyebrow { margin-bottom:12px; }
+.play-detail { display:flex; flex-direction:column; gap:4px; padding:12px 0; border-top:1px solid #27352d; }
+.play-detail span { color:#819087; font-size:11px; }
+.play-detail strong { color:#e9f0eb; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.play-sidebar-note { background:radial-gradient(circle at 100% 0,#28432b 0,#142019 48%,#111a15 100%); }
+.play-sidebar-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:#a3f36b; color:#10170e; font-size:20px; }
+.play-sidebar-note h2 { margin:14px 0 5px; font:700 19px 'Space Grotesk',sans-serif; }
+.play-sidebar-note p { margin:0 0 14px; color:#aab8ae; font-size:12px; line-height:1.65; }
+.play-sidebar-note a { color:var(--green); font-size:12px; font-weight:800; }
+.play-related { margin-top:30px; }
+.play-related .section-heading h2 { font-size:23px; }
+.play-related .game-card { background:#111a15; }
+@media (max-width: 900px) {
+  .play-page { padding:20px 20px 50px; }
+  .play-page-grid { grid-template-columns:minmax(0,1fr) 225px; gap:15px; }
+  .play-sidebar { padding-top:55px; }
+}
+@media (max-width: 680px) {
+  .play-page { padding:15px 13px 40px; }
+  .play-page-grid { grid-template-columns:1fr; gap:18px; }
+  .play-heading { align-items:flex-start; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .play-heading h1 { font-size:27px; }
+  .play-back-link { display:none; }
+  .play-stage { aspect-ratio:4/3; border-radius:10px; }
+  .play-toolbar { padding:10px 1px 17px; align-items:center; }
+  .play-info-card { padding:19px 16px; }
+  .play-info-heading h2 { font-size:19px; }
+  .play-sidebar { padding-top:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .play-sidebar-card, .play-sidebar-note { padding:14px; }
+  .play-detail { padding:9px 0; }
+  .play-related { margin-top:25px; }
+}
+@media (max-width: 390px) {
+  .play-sidebar { grid-template-columns:1fr; }
+  .play-toolbar { align-items:flex-start; flex-direction:column; }
+}
