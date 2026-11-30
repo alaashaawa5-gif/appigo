@@ -55,7 +55,7 @@ function makeDescription(game, playable) {
 
 function replaceElement(html, id, content) {
   const pattern = new RegExp(
-    `(<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>)[\s\S]*?(<\/\\2>)`,
+    `(<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>)[\\s\\S]*?(<\/\\2>)`,
     "i"
   );
 
