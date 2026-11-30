@@ -34,7 +34,14 @@ def find_game_records(value, depth=0):
     if depth > 5 or value is None:
         return []
     if isinstance(value, list):
-        return [item for item in value if isinstance(item, dict) and item.get("id") and (item.get("title") or item.get("name"))]
+        records = [item for item in value if isinstance(item, dict) and item.get("id") and (item.get("title") or item.get("name"))]
+        if records:
+            return records
+        for child in value:
+            found = find_game_records(child, depth + 1)
+            if found:
+                return found
+        return []
     if isinstance(value, dict):
         for key in ("games", "items", "data", "results", "catalog", "entries", "records", "list"):
             if key in value:
