@@ -58,6 +58,48 @@ def find_game_records(value, depth=0):
     return []
 
 
+def normalize_game_record(raw):
+    genres = raw.get("genres") if isinstance(raw.get("genres"), list) else []
+    source_tags = raw.get("tags") if isinstance(raw.get("tags"), list) else []
+    all_terms = " ".join([str(raw.get("title", ""))] + [str(x) for x in genres + source_tags]).lower()
+    if re.search(r"racing|race|driv|car game|motor|bike|truck|parking|drift", all_terms):
+        category = "Racing"
+    elif re.search(r"sport|football|soccer|basketball|tennis|golf|billiard|pool game|volleyball|baseball|cricket", all_terms):
+        category = "Sports"
+    elif re.search(r"strategy|tower defense|chess|war game|defense|tactics", all_terms):
+        category = "Strategy"
+    elif re.search(r"puzzle|mahjong|match|merge|brain|logic|block|word game|number|tile|sort", all_terms):
+        category = "Puzzle"
+    elif re.search(r"simulation|simulator|tycoon|cooking|restaurant|farm|management|building|decorate", all_terms):
+        category = "Simulation"
+    elif re.search(r"adventure|quest|story|escape|hidden object|explor|role.?play", all_terms):
+        category = "Adventure"
+    elif re.search(r"action|shooter|shooting|fight|combat|zombie|survival|platformer", all_terms):
+        category = "Action"
+    else:
+        category = "Arcade"
+    raw["category"] = category
+    raw["embedUrl"] = raw.get("gameURL") or ""
+    if not raw["embedUrl"] and raw.get("embed"):
+        match = re.search(r"src=['\\\"]([^'\\\"]+)['\\\"]", str(raw["embed"]), re.I)
+        if match:
+            raw["embedUrl"] = match.group(1)
+    raw["sourceDescriptionLength"] = len(str(raw.get("description") or ""))
+    raw["overview"] = (
+        f"{raw.get('title', 'This game')} is a {category.lower()} browser game built around "
+        f"{', '.join(str(x).replace('-', ' ') for x in genres[:3]) or category.lower()}. "
+        f"Its themes include {', '.join(str(x).replace('-', ' ') for x in source_tags[:3]) or category.lower()}. "
+        "Explore the game's mechanics, take on its challenges, and see how your progress develops as you play."
+    )
+    raw["howToPlay"] = (
+        "Use mouse clicks on a computer or tap the screen on a touch device to navigate and interact with the game."
+        if re.search(r"mouse|tap|touch|click", str(raw.get("howToPlayText") or ""), re.I)
+        else "Follow the on-screen prompts and use the available game controls to complete objectives and progress through each challenge."
+    )
+    raw["tags"] = list(dict.fromkeys([str(x) for x in genres + source_tags if str(x).strip()]))
+    return raw
+
+
 def load_games():
     raw = GAMES_FILE.read_bytes()
     try:
@@ -68,13 +110,13 @@ def load_games():
     games = find_game_records(data)
     if not games:
         raise ValueError("Could not locate game records in playgama-games.json")
-    return games
+    return [normalize_game_record(game) for game in games]
 
 
 def is_indexable(game):
     overview = str(game.get("overview") or game.get("shortDescription") or "").strip()
     how_to_play = str(game.get("howToPlay") or "").strip()
-    return len(overview) >= 80 and len(how_to_play) >= 40
+    return len(overview) >= 120 and len(how_to_play) >= 40 and int(game.get("sourceDescriptionLength", 0)) >= 250 and len(game.get("tags", [])) >= 2
 
 
 def main():
