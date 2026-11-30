@@ -234,6 +234,29 @@ function findGameRecords(value, depth = 0) {
 }
 
 // Load games database
+if (bodyId) {
+  const staticEmbedUrl = document.body.dataset.gameEmbedUrl || "";
+  let embedLoaded = false;
+  if (staticEmbedUrl && frame && placeholder) {
+    try {
+      const url = new URL(staticEmbedUrl);
+      if (url.protocol === "https:") {
+        frame.src = url.href;
+        frame.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+        const playerLabel = document.querySelector("#player-label");
+        if (playerLabel) playerLabel.textContent = "Playing now";
+        embedLoaded = true;
+      }
+    } catch (_) {
+      embedLoaded = false;
+    }
+  }
+  if (!embedLoaded) {
+    const playerLabel = document.querySelector("#player-label");
+    if (playerLabel) playerLabel.textContent = "Guide & preview mode";
+  }
+} else {
 fetch("/data/games-index.json")
   .then((r) => {
     if (!r.ok) throw new Error("Failed to load games");
@@ -415,6 +438,7 @@ fetch("/data/games-index.json")
     const titleEl = document.querySelector("#game-title");
     if (titleEl) titleEl.textContent = "Unable to load game";
   });
+}
 
 // Fullscreen
 fullscreen?.addEventListener("click", async () => {
