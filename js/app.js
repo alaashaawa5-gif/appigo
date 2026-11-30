@@ -257,13 +257,13 @@ if (initialQuery && searchInput) {
   searchInput.value = initialQuery;
 }
 
-fetch("/data/games.json")
+fetch("/data/playgama-games.json")
   .then((response) => {
     if (!response.ok) throw new Error("Could not load game catalog");
     return response.json();
   })
   .then((data) => {
-    const originalGames = Array.isArray(data.games) ? data.games : [];
+    const originalGames = Array.isArray(data) ? data : (Array.isArray(data.games) ? data.games : []);
 
     games = deduplicateGames(originalGames);
 
@@ -287,7 +287,7 @@ fetch("/data/games.json")
   .catch(() => {
     if (grid) {
       grid.innerHTML =
-        '<p class="muted">Game catalog could not be loaded. Check /data/games.json.</p>';
+        '<p class="muted">Game catalog could not be loaded. Check /data/playgama-games.json.</p>';
     }
   });
 
