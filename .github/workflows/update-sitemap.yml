@@ -1,5 +1,9 @@
 name: Generate Appigo Pages and Sitemap
 
+concurrency:
+  group: appigo-static-generation
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -47,7 +51,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html game/ sitemap.xml
+          git add -A index.html game/ sitemap.xml
           if ! git diff --cached --quiet; then
             git commit -m "Generate Appigo game pages and sitemap"
             git push
