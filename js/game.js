@@ -143,7 +143,13 @@ function renderSections(game) {
 function findGameRecords(value, depth = 0) {
   if (depth > 5 || value == null) return [];
   if (Array.isArray(value)) {
-    return value.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
+    const records = value.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
+    if (records.length) return records;
+    for (const child of value) {
+      const found = findGameRecords(child, depth + 1);
+      if (found.length) return found;
+    }
+    return [];
   }
   if (typeof value === "object") {
     for (const key of ["games", "items", "data", "results", "catalog", "entries", "records", "list"]) {
