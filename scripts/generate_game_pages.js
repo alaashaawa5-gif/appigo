@@ -225,10 +225,10 @@ function makeRelatedGames(game, games) {
       <div class="game-grid game-grid-small" id="related-grid">
         ${related.map((item) => `
           <a class="game-card" href="/game/${encodeURIComponent(item.id)}/">
-            <div class="game-thumb">
-              <span class="game-emoji" aria-hidden="true">
-                ${escapeHtml(item.emoji || "🎮")}
-              </span>
+            <div class="game-thumb ${item.imageUrl ? "has-image" : ""}">
+              ${item.imageUrl
+                ? `<img class="game-thumb-image" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">`
+                : `<span class="game-emoji" aria-hidden="true">${escapeHtml(item.emoji || "🎮")}</span>`}
             </div>
             <div class="card-body">
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
@@ -278,9 +278,11 @@ function makeHomeCards(games) {
 
     cards.push(`
       <a class="game-card" href="/game/${encodeURIComponent(id)}/">
-        <div class="game-thumb" style="background:${palettes[index % palettes.length]}">
+        <div class="game-thumb ${game.imageUrl ? "has-image" : ""}" style="background:${palettes[index % palettes.length]}">
+          ${game.imageUrl
+            ? `<img class="game-thumb-image" src="${escapeHtml(game.imageUrl)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async">`
+            : `<span class="game-emoji" aria-hidden="true">${escapeHtml(game.emoji || "🎮")}</span>`}
           <span class="game-badge">PLAY NOW</span>
-          <span class="game-emoji" aria-hidden="true">${escapeHtml(game.emoji || "🎮")}</span>
         </div>
         <div class="card-body">
           <h3 class="card-title">${escapeHtml(title)}</h3>
@@ -314,8 +316,10 @@ function makeCategoryCards(games, categories, limit = 12) {
     const id = String(game.id || "");
     if (!/^[a-z0-9][a-z0-9-]*$/i.test(id)) continue;
     cards.push(`<a class="game-card" href="/game/${encodeURIComponent(id)}/">
-      <div class="game-thumb"><span class="game-badge">PLAY NOW</span>
-      <span class="game-emoji" aria-hidden="true">${escapeHtml(game.emoji || "🎮")}</span></div>
+      <div class="game-thumb ${game.imageUrl ? "has-image" : ""}"><span class="game-badge">PLAY NOW</span>
+      ${game.imageUrl
+        ? `<img class="game-thumb-image" src="${escapeHtml(game.imageUrl)}" alt="${escapeHtml(game.title)}" loading="lazy" decoding="async">`
+        : `<span class="game-emoji" aria-hidden="true">${escapeHtml(game.emoji || "🎮")}</span>`}</div>
       <div class="card-body"><h3 class="card-title">${escapeHtml(game.title)}</h3>
       <div class="card-meta"><span>${escapeHtml(game.category || "Games")}</span><span>${escapeHtml(game.players || "Browser")}</span></div>
       <span class="card-cta">PLAY GAME →</span></div></a>`);
@@ -498,6 +502,18 @@ function inferCategory(game) {
   return "Arcade";
 }
 
+function getGameImage(game) {
+  const images = Array.isArray(game.images) ? game.images : [];
+  const candidate = images[0] || game.imageUrl || game.thumbnail || game.image || "";
+  const value = typeof candidate === "string" ? candidate : (candidate && (candidate.url || candidate.src)) || "";
+  try {
+    const url = new URL(String(value).trim());
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function normalizeGameRecord(raw) {
   const genres = Array.isArray(raw.genres) ? raw.genres : [];
   const sourceTags = Array.isArray(raw.tags) ? raw.tags : [];
@@ -529,6 +545,7 @@ function normalizeGameRecord(raw) {
     status: embedUrl ? "ready" : "guide",
     players: raw.players || (tags.some(tag => /multi.?player/i.test(tag)) ? "Multiplayer" : "Browser"),
     emoji: raw.emoji || emojiByCategory[category],
+    imageUrl: getGameImage(raw),
     sourceDescriptionLength: String(raw.description || "").length
   };
 }
