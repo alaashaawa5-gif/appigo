@@ -534,6 +534,10 @@ function main() {
 
   const data = JSON.parse(fs.readFileSync(GAMES_FILE, "utf8"));
   const games = findGameRecords(data);
+  if (Array.isArray(games) && games.length) {
+    console.log("PLAYGAMA_SAMPLE_KEYS:", Object.keys(games[0]).join(", "));
+    console.log("PLAYGAMA_SAMPLE_RECORD:", JSON.stringify(games[0]).slice(0, 5000));
+  }
 
   if (!Array.isArray(games) || !games.length) {
     const keys = data && typeof data === "object" ? Object.keys(data).join(", ") : typeof data;
