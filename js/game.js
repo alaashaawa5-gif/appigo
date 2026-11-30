@@ -326,7 +326,7 @@ fetch("/data/playgama-games.json")
       try {
         const u = new URL(game.embedUrl);
 
-        if (["https:", "http:"].includes(u.protocol)) {
+        if (u.protocol === "https:") {
           frame.src = u.href;
           frame.classList.remove("hidden");
           placeholder.classList.add("hidden");
