@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "data/games.json"
+      - "data/playgama-games.json"
       - "game/index.html"
       - "index.html"
       - "scripts/generate_sitemap.py"
