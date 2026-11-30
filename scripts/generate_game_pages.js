@@ -55,7 +55,7 @@ function makeDescription(game, playable) {
 
 function replaceElement(html, id, content) {
   const pattern = new RegExp(
-    `(<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>)[\\s\\S]*?(<\/\\2>)`,
+    `(<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>)[\s\S]*?(<\/\\2>)`,
     "i"
   );
 
@@ -442,7 +442,7 @@ function generatePage(game, games, template) {
   html = replaceTextElement(html, "placeholder-icon", game.emoji || "🎮");
   if (game.imageUrl) {
     html = html.replace(
-      /<div class="placeholder-icon" id="placeholder-icon">[\\s\\S]*?<\\/div>/i,
+      /<div class="placeholder-icon" id="placeholder-icon">[\s\S]*?<\/div>/i,
       `<img class="player-cover" src="${escapeHtml(game.imageUrl)}" alt="${escapeHtml(game.title)} game preview" loading="lazy" decoding="async">`
     );
   }
