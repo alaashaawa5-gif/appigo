@@ -156,6 +156,18 @@ function inferCategory(game) {
   return "Arcade";
 }
 
+function getGameImage(game) {
+  const images = Array.isArray(game.images) ? game.images : [];
+  const candidate = images[0] || game.imageUrl || game.thumbnail || game.image || "";
+  const value = typeof candidate === "string" ? candidate : (candidate && (candidate.url || candidate.src)) || "";
+  try {
+    const url = new URL(String(value).trim());
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function normalizeGameRecord(raw) {
   const genres = Array.isArray(raw.genres) ? raw.genres : [];
   const sourceTags = Array.isArray(raw.tags) ? raw.tags : [];
@@ -187,6 +199,7 @@ function normalizeGameRecord(raw) {
     status: embedUrl ? "ready" : "guide",
     players: raw.players || (tags.some(tag => /multi.?player/i.test(tag)) ? "Multiplayer" : "Browser"),
     emoji: raw.emoji || emojiByCategory[category],
+    imageUrl: getGameImage(raw),
     sourceDescriptionLength: String(raw.description || "").length
   };
 }
@@ -376,12 +389,12 @@ fetch("/data/playgama-games.json")
         relatedGrid.innerHTML = related
           .map((g, i) => `
             <a class="game-card" href="${gameUrl(g.id)}">
-              <div class="game-thumb" style="background:${palettes[i % palettes.length]}">
+              <div class="game-thumb ${g.imageUrl ? "has-image" : ""}" style="background:${palettes[i % palettes.length]}">
+                ${g.imageUrl
+                  ? `<img class="game-thumb-image" src="${esc(g.imageUrl)}" alt="${esc(g.title)}" loading="lazy" decoding="async">`
+                  : `<span class="game-emoji" aria-hidden="true">${esc(g.emoji || "🎮")}</span>`}
                 <span class="game-badge">
                   ${g.status === "ready" && g.embedUrl ? "PLAY NOW" : "GUIDE READY"}
-                </span>
-                <span class="game-emoji" aria-hidden="true">
-                  ${esc(g.emoji || "🎮")}
                 </span>
               </div>
               <div class="card-body">
