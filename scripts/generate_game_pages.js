@@ -519,7 +519,17 @@ function main() {
 
   if (!Array.isArray(games) || !games.length) {
     const keys = data && typeof data === "object" ? Object.keys(data).join(", ") : typeof data;
-    throw new Error("Could not locate game records in playgama-games.json. Root keys/type: " + keys);
+    function describe(value, depth = 0) {
+      if (depth > 3 || value == null) return typeof value;
+      if (Array.isArray(value)) return { type: "array", length: value.length, sample: value.length ? describe(value[0], depth + 1) : null };
+      if (typeof value === "object") {
+        const out = {};
+        for (const [key, child] of Object.entries(value).slice(0, 12)) out[key] = describe(child, depth + 1);
+        return out;
+      }
+      return typeof value;
+    }
+    throw new Error("Could not locate game records. Data shape: " + JSON.stringify(describe(data)));
   }
 
   const template = fs.readFileSync(TEMPLATE_FILE, "utf8");
