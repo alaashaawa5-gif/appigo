@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const GAMES_FILE = path.join(ROOT, "data", "games.json");
+const GAMES_FILE = path.join(ROOT, "data", "playgama-games.json");
 const TEMPLATE_FILE = path.join(ROOT, "game", "index.html");
 const OUTPUT_DIR = path.join(ROOT, "game");
 
@@ -482,7 +482,7 @@ function generatePage(game, games, template) {
 
 function main() {
   if (!fs.existsSync(GAMES_FILE)) {
-    throw new Error("Cannot find data/games.json");
+    throw new Error("Cannot find data/playgama-games.json");
   }
 
   if (!fs.existsSync(TEMPLATE_FILE)) {
