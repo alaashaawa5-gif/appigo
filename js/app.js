@@ -101,7 +101,7 @@ function normalizeGameRecord(raw) {
     category,
     tags,
     overview,
-    shortDescription: `Play ${title} online on Appigo, a ${category.toLowerCase()} game featuring ${genreText} and ${tagText} themes.`,
+    shortDescription: `A ${category.toLowerCase()} browser game featuring ${genreText} and ${tagText}. Explore its mechanics and take on new challenges on Appigo.`,
     howToPlay,
     controls: howToPlay,
     embedUrl,
