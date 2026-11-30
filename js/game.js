@@ -234,7 +234,7 @@ function findGameRecords(value, depth = 0) {
 }
 
 // Load games database
-fetch("/data/playgama-games.json")
+fetch("/data/games-index.json")
   .then((r) => {
     if (!r.ok) throw new Error("Failed to load games");
     return r.json();
