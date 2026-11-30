@@ -332,6 +332,14 @@ button, input { font: inherit; }
   padding: 24px;
   background: radial-gradient(circle, #17251b, #080c0a 70%);
 }
+.player-cover {
+  display: block;
+  width: min(100%, 420px);
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin: 0 auto 12px;
+}
 .placeholder-icon { font-size: 50px; }
 .player-placeholder h2 { font: 700 21px 'Space Grotesk', sans-serif; margin: 12px 0 6px; }
 .player-placeholder p { max-width: 500px; color: var(--muted); font-size: 13px; }
