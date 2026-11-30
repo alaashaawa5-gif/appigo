@@ -599,6 +599,26 @@ function cleanupStaleGamePages(games) {
   }
 }
 
+function generateGameIndex(games) {
+  const fields = [
+    "id", "title", "category", "tags", "genres", "overview",
+    "shortDescription", "howToPlay", "controls", "embedUrl",
+    "sourceUrl", "status", "players", "emoji", "imageUrl",
+    "sourceDescriptionLength", "addedAt", "faq", "tips"
+  ];
+  const compact = games.map((game) => {
+    const record = {};
+    for (const field of fields) {
+      if (game[field] !== undefined && game[field] !== null) record[field] = game[field];
+    }
+    return record;
+  });
+  const output = path.join(ROOT, "data", "games-index.json");
+  const json = JSON.stringify(compact);
+  fs.writeFileSync(output, json, "utf8");
+  console.log("Generated optimized game index:", compact.length, "games;", Buffer.byteLength(json, "utf8"), "bytes");
+}
+
 function main() {
   if (!fs.existsSync(GAMES_FILE)) {
     throw new Error("Cannot find data/playgama-games.json");
@@ -610,6 +630,7 @@ function main() {
 
   const data = JSON.parse(fs.readFileSync(GAMES_FILE, "utf8"));
   const games = (findGameRecords(data) || []).map(normalizeGameRecord);
+  generateGameIndex(games);
   if (Array.isArray(games) && games.length) {
     console.log("PLAYGAMA_SAMPLE_KEYS:", Object.keys(games[0]).join(", "));
     console.log("PLAYGAMA_SAMPLE_RECORD:", JSON.stringify(games[0]).slice(0, 5000));
