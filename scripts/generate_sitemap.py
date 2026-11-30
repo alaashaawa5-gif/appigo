@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit
 
 BASE_URL = "https://appigo.site"
-GAMES_FILE = Path("data/games.json")
+GAMES_FILE = Path("data/playgama-games.json")
 SITEMAP_FILE = Path("sitemap.xml")
 
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
