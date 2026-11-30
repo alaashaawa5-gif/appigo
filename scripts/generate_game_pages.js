@@ -173,7 +173,8 @@ function makeSchema(game, canonical, description) {
       "applicationCategory": "Game",
       "operatingSystem": "Any",
       "description": description,
-      "url": canonical
+      "url": canonical,
+      ...(game.imageUrl ? { "image": game.imageUrl } : {})
     }
   ];
 
@@ -398,6 +399,11 @@ function generatePage(game, games, template) {
     /<meta\s+name=["']description["'][^>]*>/i,
     `<meta name="description" content="${escapeHtml(description)}">`
   );
+
+  const socialImage = game.imageUrl
+    ? `<meta property="og:image" content="${escapeHtml(game.imageUrl)}">\\n<meta name="twitter:card" content="summary_large_image">\\n<meta name="twitter:image" content="${escapeHtml(game.imageUrl)}">`
+    : `<meta name="twitter:card" content="summary">`;
+  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, (tag) => tag + "\\n" + socialImage);
 
   html = html.replace(
     /<meta\s+name=["']robots["'][^>]*>/i,
