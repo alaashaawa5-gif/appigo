@@ -203,6 +203,8 @@ fetch("/data/games.json")
     if (crumbCategory) crumbCategory.textContent = game.category || "Games";
     if (titleEl) titleEl.textContent = game.title;
     if (categoryEl) categoryEl.textContent = game.category || "—";
+    const sidebarCategoryEl = document.querySelector("#game-category-side");
+    if (sidebarCategoryEl) sidebarCategoryEl.textContent = game.category || "—";
     if (playersEl) playersEl.textContent = game.players || "Single Player";
     if (controlsEl) controlsEl.textContent = game.controls || "Keyboard / Mouse";
 
