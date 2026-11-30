@@ -484,7 +484,12 @@ function findGameRecords(value, depth = 0) {
   if (depth > 5 || value == null) return null;
   if (Array.isArray(value)) {
     const records = value.filter(item => item && typeof item === "object" && !Array.isArray(item) && item.id && (item.title || item.name));
-    return records.length ? records : null;
+    if (records.length) return records;
+    for (const child of value) {
+      const found = findGameRecords(child, depth + 1);
+      if (found && found.length) return found;
+    }
+    return null;
   }
   if (typeof value === "object") {
     const preferred = ["games", "items", "data", "results", "catalog", "entries", "records", "list"];
