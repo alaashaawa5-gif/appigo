@@ -62,6 +62,57 @@ const keywordIcons = [
   [/run|runner|jump/i, ["🏃", "👟", "🦘"]]
 ];
 
+function inferCategory(game) {
+  const text = [
+    game.title,
+    ...(Array.isArray(game.genres) ? game.genres : []),
+    ...(Array.isArray(game.tags) ? game.tags : [])
+  ].join(" ").toLowerCase();
+  if (/racing|race|driv|car game|motor|bike|truck|parking|drift/.test(text)) return "Racing";
+  if (/sport|football|soccer|basketball|tennis|golf|billiard|pool game|volleyball|baseball|cricket/.test(text)) return "Sports";
+  if (/strategy|tower defense|chess|war game|defense|tactics/.test(text)) return "Strategy";
+  if (/puzzle|mahjong|match|merge|brain|logic|block|word game|number|tile|sort/.test(text)) return "Puzzle";
+  if (/simulation|simulator|tycoon|cooking|restaurant|farm|management|building|decorate/.test(text)) return "Simulation";
+  if (/adventure|quest|story|escape|hidden object|explor|role.?play/.test(text)) return "Adventure";
+  if (/action|shooter|shooting|fight|combat|zombie|survival|platformer/.test(text)) return "Action";
+  return "Arcade";
+}
+
+function normalizeGameRecord(raw) {
+  const genres = Array.isArray(raw.genres) ? raw.genres : [];
+  const sourceTags = Array.isArray(raw.tags) ? raw.tags : [];
+  const tags = [...new Set([...genres, ...sourceTags].map(tag => String(tag).trim()).filter(Boolean))];
+  const category = inferCategory({ ...raw, genres, tags });
+  const embedMatch = String(raw.embed || "").match(/src=['"]([^'"]+)['"]/i);
+  const embedUrl = String(raw.gameURL || (embedMatch && embedMatch[1]) || "").trim();
+  const title = String(raw.title || raw.name || "Untitled Game").trim();
+  const genreText = genres.slice(0, 3).map(x => String(x).replace(/-/g, " ")).join(", ") || category.toLowerCase();
+  const tagText = sourceTags.slice(0, 3).map(x => String(x).replace(/-/g, " ")).join(", ") || genreText;
+  const overview = `${title} is a ${category.toLowerCase()} browser game built around ${genreText}. Its themes include ${tagText}. Explore the game's mechanics, take on its challenges, and see how your progress develops as you play.`;
+  const rawControls = String(raw.howToPlayText || "").toLowerCase();
+  const howToPlay = /mouse|tap|touch|click/.test(rawControls)
+    ? "Use mouse clicks on a computer or tap the screen on a touch device to navigate and interact with the game."
+    : "Follow the on-screen prompts and use the available game controls to complete objectives and progress through each challenge.";
+  const emojiByCategory = { Racing: "🏎️", Sports: "🏆", Strategy: "♟️", Puzzle: "🧩", Simulation: "🏗️", Adventure: "🗺️", Action: "⚔️", Arcade: "🎮" };
+  return {
+    ...raw,
+    id: String(raw.id || raw.slug || ""),
+    title,
+    category,
+    tags,
+    overview,
+    shortDescription: `Play ${title} online on Appigo, a ${category.toLowerCase()} game featuring ${genreText} and ${tagText} themes.`,
+    howToPlay,
+    controls: howToPlay,
+    embedUrl,
+    sourceUrl: raw.playgamaGameUrl || "",
+    status: embedUrl ? "ready" : "guide",
+    players: raw.players || (tags.some(tag => /multi.?player/i.test(tag)) ? "Multiplayer" : "Browser"),
+    emoji: raw.emoji || emojiByCategory[category],
+    sourceDescriptionLength: String(raw.description || "").length
+  };
+}
+
 function findGameRecords(value, depth = 0) {
   if (depth > 5 || value == null) return [];
   if (Array.isArray(value)) {
@@ -292,7 +343,7 @@ fetch("/data/playgama-games.json")
     return response.json();
   })
   .then((data) => {
-    const originalGames = findGameRecords(data);
+    const originalGames = findGameRecords(data).map(normalizeGameRecord);
 
     games = deduplicateGames(originalGames);
 
